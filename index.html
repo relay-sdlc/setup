@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Relay · Setup guide</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f4ee;color:#153c38;font:18px/1.55 system-ui;margin:0}main{max-width:740px;margin:auto;padding:6vh 24px}header{display:flex;align-items:center;justify-content:space-between}b{font-size:26px;letter-spacing:-1px}small{font-size:15px;color:#41615b}section{background:white;border-radius:24px;padding:clamp(20px,5vw,44px);margin:30px 0;border:1px solid #d8e3da}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.4px;line-height:1.16;margin:16px 0}button,a{color:#155d53}button{background:#f6faf8;border:1px solid #93b9aa;padding:16px 20px;text-align:left;font:inherit;border-radius:13px;width:100%;margin-top:12px}button:hover,button:focus-visible{background:#e0f2e9;outline:2px solid #227d68;cursor:pointer}button span{font-size:16px;display:block}button.primary{color:white;background:#126454;text-align:center}button.link{border:0;background:none;padding:10px 0;width:auto;text-decoration:underline}textarea{font:16px/1.45 system-ui;width:100%;height:220px;padding:16px;color:#153c38;background:#fbfcf8;border:1px solid #a9bfb6;border-radius:10px}footer{font-size:15px}
+</style>
+<main><header><b>↗ Relay</b><small>Setup guide</small></header><section id="panel" aria-live="polite"></section>
+<footer>Keep passwords and tokens out of chat. Your choices stay in this browser tab. Nothing is installed by opening this guide.</footer></main>
+<script>
+const panel=document.querySelector('#panel'),choices=[];
+const steps=[
+["Have you opened the Relay ZIP?","I’ll prepare a message for your setup assistant in Codex.",[["Yes, it’s extracted","I can see START-HERE.md."],["Help me open it","Show me how to find the right folder."]]],
+["Is this a new team?","Relay checks for an existing installation first.",[["New team","Set up a project for the first time."],["Existing team","Preserve work, access and history."]]],
+["Where do you track work?","Choose one place for priorities and decisions.",[["GitHub Issues and Projects","Keep your current board."],["Locally","Use Relay’s private local workflow."],["I’m not sure","Check the project and recommend a setup."]]],
+["What should Relay do first?","You can expand access later.",[["Check readiness only","Show what’s available and what’s missing."],["Guide me through installation","Prepare the team and leave execution off."]]]
+];
+function button(label,sub,action,style=''){let b=document.createElement('button');b.className=style;b.innerHTML='<strong>'+label+'</strong><span>'+sub+'</span>';b.onclick=action;panel.append(b)}
+function draw(){
+let i=choices.length;
+if(i<steps.length){
+let [title,detail,options]=steps[i];
+panel.innerHTML='<small>Step '+(i+1)+' of 4</small><h1>'+title+'</h1><p>'+detail+'</p>';
+if(i===1&&choices[0]===1)panel.innerHTML+='<p>Double-click the ZIP in Finder or choose Extract All in Windows. Find START-HERE.md and sdlc-team-bootstrap. Keep existing project files separate. Local execution requires macOS or Linux.</p>';
+options.forEach(([a,b],n)=>button(a,b,()=>{choices.push(n);draw()}))
+}else{
+panel.innerHTML='<small>Your next step</small><h1>Open the project in Codex</h1><p>Open the extracted folder in <a href="https://learn.chatgpt.com/docs/quickstart" target="_blank" rel="noopener">Codex</a>. Start a new chat and paste this message. For an existing project, open that project and tell the assistant where you extracted Relay.</p>';
+if(choices[2]===0)panel.innerHTML+='<p>The assistant checks approved GitHub access first. If a registered app is available, it will guide you through selecting repositories and signing in on GitHub.</p>';
+let area=document.createElement('textarea');area.readOnly=true;area.setAttribute('aria-label','Setup message');area.value='Act as my Relay setup assistant. Read START-HERE.md and the packaged chat onboarding guide. '+(choices[1]?'Follow the upgrade path. Preserve my team, grants and receipts. ':'Check for existing installations before creating anything. ')+['GitHub Issues and Projects are authoritative. Follow the GitHub setup guide and verify access privately. Keep a single board authority. ','Use local authority. ','Inspect existing work tracking and recommend a single authority. '][choices[2]]+(choices[3]?'Guide me through local installation within this scope. ':'Perform read-only checks. Do not install or change anything. ')+'Explain required access in plain language. Never request secrets in chat. Keep execution, publication, schedules and infrastructure off. Show verified steps and the next action.';panel.append(area);
+button('Copy setup message','',async()=>{area.select();try{await navigator.clipboard.writeText(area.value);panel.querySelector('.primary').textContent='Copied — paste into Codex'}catch{panel.querySelector('.primary').textContent='Text selected — use Copy on your device'}},'primary')
+}
+if(i)button('Back','',()=>{choices.pop();draw()},'link');
+}
+draw();
+</script></html>
